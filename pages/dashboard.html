@@ -3,146 +3,219 @@
 <head>
   <meta charset="utf-8"/>
   <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-  <title>대시보드 - 키네틱 러닝</title>
+  <title>대시보드 | MakeTeam</title>
   <link rel="preconnect" href="https://fonts.googleapis.com"/>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
-  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet"/>
+  <link href="https://cdn.jsdelivr.net/npm/geist@1.3.1/dist/fonts/geist-sans/style.css" rel="stylesheet"/>
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
   <script src="../js/tailwind.config.js"></script>
   <link rel="stylesheet" href="../css/global.css"/>
 </head>
-<body class="bg-background text-on-background min-h-screen flex flex-col font-body-md pb-16">
-
-  <!-- 상단 앱바 -->
-  <header class="bg-surface w-full top-0 sticky shadow-[0_4px_12px_rgba(0,74,198,0.1)] z-40">
-    <div class="flex justify-between items-center h-16 px-container-margin w-full max-w-7xl mx-auto">
-      <button class="flex items-center justify-center w-touch-target h-touch-target rounded-full hover:bg-surface-container-low transition-colors active:scale-95 text-on-surface-variant">
-        <span class="material-symbols-outlined">menu</span>
+<body class="dashboard-page">
+  <header class="dashboard-nav">
+    <a class="brand" href="./dashboard.html" aria-label="MakeTeam 대시보드">
+      <span class="brand-mark" aria-hidden="true">M</span><span>MakeTeam</span>
+    </a>
+    <div class="dashboard-nav-actions">
+      <span class="sync-status"><i></i> 안전하게 저장됨</span>
+      <button id="userMenuButton" class="user-menu-button" type="button" aria-expanded="false" aria-controls="userMenu">
+        <span class="user-initial" id="userInitial">T</span>
+        <span class="user-button-copy"><strong id="teacherName">선생님</strong><small>계정 및 반 설정</small></span>
+        <span class="material-symbols-outlined" aria-hidden="true">expand_more</span>
       </button>
-      <h1 data-classroom-name class="font-headline-md text-headline-md text-primary font-bold">나의 반</h1>
-      <button class="flex items-center justify-center w-touch-target h-touch-target rounded-full hover:bg-surface-container-low transition-colors">
-        <img src="https://lh3.googleusercontent.com/aida-public/AB6AXuDu4RrmCe73gG72ZaIR-_49CumxLA5nHrVpb6fxeOzcU6fn_fgBBQXwD9ySQmxju3do8zUVABeQVq1hbjtM70nsFvWvh22acTnDqaunbAmQN6lOHQCLaDY3eelUH0iLvhcOvZb5RG2OtN-prAJiJeGVHnXuR1MZHIRJLKEUnmlhx8O2PzALkSEIuinpAERjQ6gg8prQ-rVixGo5ZoUscL6YCz5JSakqYrDGPbgsCwahmqn7qObG_PngdueCkJciukM-BjkwOWAMp30"
-          alt="프로필" class="w-10 h-10 rounded-full object-cover border-2 border-surface-container-high"/>
-      </button>
+      <div id="userMenu" class="user-menu" hidden>
+        <button type="button" onclick="openSettings()"><span class="material-symbols-outlined">tune</span>대시보드 설정</button>
+        <button type="button" class="logout-menu-item" onclick="handleLogout()"><span class="material-symbols-outlined">logout</span>로그아웃</button>
+      </div>
     </div>
   </header>
 
-  <!-- 메인 -->
-  <main class="flex-grow px-container-margin py-lg max-w-lg mx-auto w-full">
+  <main class="dashboard-shell">
+    <section class="dashboard-hero" aria-labelledby="dashboardTitle">
+      <div>
+        <p class="dashboard-kicker">오늘의 수업 준비</p>
+        <h1 id="dashboardTitle"><span data-classroom-name>나의 반</span>을<br/>함께 움직이게.</h1>
+      </div>
+      <div class="hero-actions">
+        <button class="dashboard-primary-action" id="teamSetupBtn" onclick="handleTeamAction()">
+          <span id="teamBtnText">새로운 팀 만들기</span><span class="material-symbols-outlined" id="teamIcon">arrow_forward</span>
+        </button>
+        <button class="dashboard-secondary-action" onclick="navigate('studentManagement')">학생 명단 관리</button>
+      </div>
+    </section>
 
-    <!-- 페이지 제목 -->
-    <div class="mb-lg">
-      <h2 data-classroom-name class="font-headline-lg-mobile text-headline-lg-mobile text-on-surface font-bold">나의 반</h2>
-      <p class="font-body-md text-body-md text-on-surface-variant mt-xs">대시보드 요약</p>
-    </div>
+    <section class="dashboard-grid" aria-label="수업 준비 현황">
+      <article class="student-overview dashboard-card" onclick="navigate('studentManagement')" tabindex="0" role="button">
+        <div class="card-heading"><span>등록 학생</span><span class="material-symbols-outlined">north_east</span></div>
+        <div class="student-count-row"><strong id="totalStudents">0</strong><span>명</span></div>
+        <p>명단을 정리하면 팀 편성이 더 빠르고 정확해집니다.</p>
+        <div class="student-visual" id="studentVisual" aria-hidden="true"></div>
+      </article>
 
-    <!-- 통계 카드 -->
-    <div class="flex flex-col gap-md mb-lg">
-
-      <!-- 총 학생 수 -->
-      <div onclick="navigate('studentManagement')"
-        class="bg-surface-container-lowest rounded-xl p-lg border border-outline-variant shadow-[0_4px_12px_rgba(0,74,198,0.05)] flex flex-col items-center gap-sm bento-hover cursor-pointer">
-        <div class="w-14 h-14 rounded-full bg-primary flex items-center justify-center">
-          <span class="material-symbols-outlined text-[28px] text-on-primary fill">groups</span>
+      <article class="team-workflow dashboard-card">
+        <div class="card-heading"><span>팀 편성</span><span id="teamStatus">아직 시작 전</span></div>
+        <h2>명단만 준비되면<br/>고른 팀은 바로 완성됩니다.</h2>
+        <div class="team-preview" aria-hidden="true">
+          <div><b>A</b><i></i><i></i><i></i><i></i></div>
+          <div><b>B</b><i></i><i></i><i></i></div>
+          <div><b>C</b><i></i><i></i><i></i><i></i><i></i></div>
         </div>
-        <p class="font-body-md text-body-md text-on-surface-variant">총 학생 수</p>
-        <p class="font-headline-xl text-headline-xl text-primary font-bold" id="totalStudents">0</p>
-      </div>
-    </div>
+      </article>
 
-    <!-- 액션 버튼 -->
-    <div class="flex flex-col gap-sm mb-lg">
-      <button id="teamSetupBtn" onclick="handleTeamAction()"
-        class="w-full h-touch-target bg-primary text-on-primary rounded-full font-button-text text-button-text flex items-center justify-center gap-sm shadow-[0_4px_12px_rgba(0,74,198,0.2)] hover:bg-on-primary-fixed-variant active:scale-[0.98] transition-all duration-200 border-b-[3px] border-[#003896]">
-        <span class="material-symbols-outlined text-[20px]" id="teamIcon">add_circle</span>
-        <span id="teamBtnText">새로운 팀 생성하기</span>
-      </button>
-      <button onclick="navigate('matchFormat')"
-        class="w-full h-touch-target bg-secondary-container text-on-secondary-container rounded-full font-button-text text-button-text flex items-center justify-center gap-sm shadow-[0_4px_12px_rgba(115,92,0,0.15)] hover:opacity-90 active:scale-[0.98] transition-all duration-200 border-b-[3px] border-[#574500]">
-        <span class="material-symbols-outlined text-[20px]">sports_esports</span>
-        매치 구성하기
-      </button>
-    </div>
-
-    <!-- 최근 활동 -->
-    <section>
-      <h3 class="font-headline-md text-headline-md text-on-surface mb-md">최근 활동</h3>
-      <div id="activityList" class="flex flex-col gap-sm">
-        <!-- JS로 동적 생성 -->
-      </div>
+      <article class="activity-card dashboard-card">
+        <div class="card-heading"><span>최근 활동</span><button type="button" onclick="navigate('tournament')">경기 보기</button></div>
+        <div id="activityList" class="activity-list"></div>
+      </article>
     </section>
   </main>
 
-  <!-- 하단 탭바 -->
-  <div id="bottom-nav-container"></div>
+  <div id="settingsBackdrop" class="settings-backdrop" hidden></div>
+  <section id="settingsPanel" class="settings-panel" role="dialog" aria-modal="true" aria-labelledby="settingsTitle" hidden>
+    <div class="settings-panel-head">
+      <div><p>내 작업 공간</p><h2 id="settingsTitle">대시보드 설정</h2></div>
+      <button type="button" class="icon-button" onclick="closeSettings()" aria-label="설정 닫기"><span class="material-symbols-outlined">close</span></button>
+    </div>
+    <form id="settingsForm" class="settings-form">
+      <label for="teacherNameInput">표시 이름</label>
+      <input id="teacherNameInput" maxlength="80" required/>
+      <label for="classroomNameInput">반 이름</label>
+      <input id="classroomNameInput" maxlength="80" required/>
+      <label for="teacherEmailInput">로그인 이메일</label>
+      <input id="teacherEmailInput" disabled/>
+      <p id="settingsMessage" class="settings-message" role="status" aria-live="polite"></p>
+      <div class="settings-actions">
+        <button type="button" class="dashboard-secondary-action" onclick="closeSettings()">취소</button>
+        <button type="submit" class="dashboard-primary-action" id="saveSettingsButton">변경사항 저장</button>
+      </div>
+    </form>
+  </section>
 
+  <nav class="dashboard-mobile-nav" aria-label="주요 메뉴">
+    <button class="active" type="button" onclick="navigate('dashboard')"><span class="material-symbols-outlined">home</span><span>홈</span></button>
+    <button type="button" onclick="navigate('teamSetup')"><span class="material-symbols-outlined">group</span><span>팀</span></button>
+    <button type="button" onclick="navigate('tournament')"><span class="material-symbols-outlined">sports</span><span>경기</span></button>
+  </nav>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
   <script src="../js/supabase-config.js"></script>
   <script src="../js/app.js"></script>
   <script>
-    loadComponent('#bottom-nav-container', '../components/bottom-nav.html');
-    
-    // 상태 반영
     const totalStudentsEl = document.getElementById('totalStudents');
     const teamBtnText = document.getElementById('teamBtnText');
     const teamIcon = document.getElementById('teamIcon');
     const activityListEl = document.getElementById('activityList');
+    const userMenuButton = document.getElementById('userMenuButton');
+    const userMenu = document.getElementById('userMenu');
+    const isLocalDesignPreview = ['localhost', '127.0.0.1'].includes(location.hostname)
+      && new URLSearchParams(location.search).get('preview') === '1';
+
+    function updateDashboardIdentity() {
+      document.querySelectorAll('[data-classroom-name]').forEach(el => { el.textContent = AppState.classroom.name; });
+      document.getElementById('teacherName').textContent = AppState.teacher.name;
+      document.getElementById('userInitial').textContent = AppState.teacher.name.slice(0, 1).toUpperCase();
+    }
 
     async function initializeDashboard() {
       try {
-        await AppState.hydrateWorkspace();
-        document.querySelectorAll('[data-classroom-name]').forEach(el => { el.textContent = AppState.classroom.name; });
+        if (isLocalDesignPreview) {
+          AppState.teacher = { id: 'preview', email: 'teacher@school.edu', name: '김선생님', isAnonymous: false };
+          AppState.classroom = { id: 'preview-class', name: '4학년 햇살반', students: Array.from({ length: 24 }, (_, index) => ({ id: String(index), name: `학생 ${index + 1}` })) };
+        } else {
+          await AppState.hydrateWorkspace();
+        }
+        updateDashboardIdentity();
         totalStudentsEl.textContent = AppState.classroom.students.length;
-        if (AppState.teams && AppState.teams.length > 0) { teamBtnText.textContent = '배정된 팀 확인하기'; teamIcon.textContent = 'visibility'; }
+        document.getElementById('studentVisual').innerHTML = Array.from({ length: Math.min(AppState.classroom.students.length, 12) }, () => '<i></i>').join('');
+        if (AppState.teams?.length) {
+          teamBtnText.textContent = '배정된 팀 확인하기';
+          teamIcon.textContent = 'visibility';
+          document.getElementById('teamStatus').textContent = `${AppState.teams.length}개 팀 준비됨`;
+        }
         renderActivities();
-      } catch (error) { alert(`데이터를 불러오지 못했습니다: ${error.message}`); }
+        if (window.gsap && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          gsap.from('.dashboard-hero > *', { y: 22, opacity: 0, duration: .65, stagger: .1, ease: 'power3.out' });
+          gsap.from('.dashboard-card', { y: 32, opacity: 0, duration: .7, stagger: .09, delay: .18, ease: 'power3.out' });
+          gsap.from('.team-preview i', { scale: .72, opacity: 0, duration: .4, stagger: .04, delay: .48, ease: 'back.out(1.7)' });
+        }
+      } catch (error) {
+        alert(`데이터를 불러오지 못했습니다: ${error.message}`);
+      }
     }
 
-    // 활동 내역 렌더링
     function renderActivities() {
       const activities = AppState.activities || [];
-      if (activities.length === 0) {
-        activityListEl.innerHTML = `
-          <div class="bg-surface-container-lowest rounded-xl border border-outline-variant p-lg flex flex-col items-center gap-sm text-center shadow-[0_4px_12px_rgba(0,74,198,0.05)]">
-            <span class="material-symbols-outlined text-[40px] text-outline-variant">history</span>
-            <p class="font-body-md text-body-md text-on-surface-variant">최근 활동 내역이 없습니다.</p>
-          </div>
-        `;
+      if (!activities.length) {
+        activityListEl.innerHTML = '<div class="activity-empty"><span class="material-symbols-outlined">history</span><p>첫 팀을 만들면 활동 기록이 여기에 쌓입니다.</p></div>';
         return;
       }
-
-      activityListEl.innerHTML = activities.map(act => `
-        <div class="bg-surface-container-lowest rounded-xl border border-outline-variant p-md flex items-center gap-md shadow-[0_2px_8px_rgba(0,0,0,0.04)] animate-in fade-in slide-in-from-bottom-2 duration-300">
-          <div class="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
-            <span class="material-symbols-outlined text-primary text-[20px]">${act.icon}</span>
-          </div>
-          <div class="flex-grow">
-            <p class="font-body-md text-on-surface font-medium">${act.message}</p>
-            <p class="text-[11px] text-on-surface-variant">${formatTime(act.time)}</p>
-          </div>
-        </div>
+      activityListEl.innerHTML = activities.slice(0, 3).map(act => `
+        <div class="activity-row"><span class="material-symbols-outlined">${escapeHtml(act.icon)}</span><div><p>${escapeHtml(act.message)}</p><small>${formatTime(act.time)}</small></div></div>
       `).join('');
     }
 
     function formatTime(isoStr) {
-      const date = new Date(isoStr);
-      const now = new Date();
-      const diffMs = now - date;
-      const diffMin = Math.floor(diffMs / 60000);
-      
+      const date = new Date(isoStr); const diffMin = Math.floor((new Date() - date) / 60000);
       if (diffMin < 1) return '방금 전';
       if (diffMin < 60) return `${diffMin}분 전`;
       if (diffMin < 1440) return `${Math.floor(diffMin / 60)}시간 전`;
-      return date.toLocaleDateString();
+      return date.toLocaleDateString('ko-KR');
     }
 
-    function handleTeamAction() {
-      if (AppState.teams && AppState.teams.length > 0) {
-        navigate('teamResult');
-      } else {
-        navigate('teamSetup');
+    function handleTeamAction() { navigate(AppState.teams?.length ? 'teamResult' : 'teamSetup'); }
+
+    userMenuButton.addEventListener('click', () => {
+      const willOpen = userMenu.hidden;
+      userMenu.hidden = !willOpen;
+      userMenuButton.setAttribute('aria-expanded', String(willOpen));
+    });
+    document.addEventListener('click', event => {
+      if (!event.target.closest('.dashboard-nav-actions')) { userMenu.hidden = true; userMenuButton.setAttribute('aria-expanded', 'false'); }
+    });
+
+    function openSettings() {
+      userMenu.hidden = true; userMenuButton.setAttribute('aria-expanded', 'false');
+      document.getElementById('teacherNameInput').value = AppState.teacher.name;
+      document.getElementById('classroomNameInput').value = AppState.classroom.name;
+      document.getElementById('teacherEmailInput').value = AppState.teacher.email || '익명 체험 계정';
+      document.getElementById('settingsMessage').textContent = '';
+      document.getElementById('settingsBackdrop').hidden = false;
+      document.getElementById('settingsPanel').hidden = false;
+      document.body.classList.add('settings-open');
+      document.getElementById('teacherNameInput').focus();
+    }
+
+    function closeSettings() {
+      document.getElementById('settingsBackdrop').hidden = true;
+      document.getElementById('settingsPanel').hidden = true;
+      document.body.classList.remove('settings-open');
+      userMenuButton.focus();
+    }
+
+    document.getElementById('settingsBackdrop').addEventListener('click', closeSettings);
+    document.addEventListener('keydown', event => { if (event.key === 'Escape' && !document.getElementById('settingsPanel').hidden) closeSettings(); });
+    document.getElementById('settingsForm').addEventListener('submit', async event => {
+      event.preventDefault();
+      const button = document.getElementById('saveSettingsButton');
+      const message = document.getElementById('settingsMessage');
+      button.disabled = true; button.textContent = '저장 중…'; message.textContent = '';
+      try {
+        await AppState.updateWorkspaceSettings({ classroomName: document.getElementById('classroomNameInput').value, teacherName: document.getElementById('teacherNameInput').value });
+        updateDashboardIdentity();
+        message.textContent = '변경사항을 저장했습니다.';
+        setTimeout(closeSettings, 650);
+      } catch (error) {
+        message.textContent = `저장하지 못했습니다: ${error.message}`;
+      } finally {
+        button.disabled = false; button.textContent = '변경사항 저장';
       }
+    });
+
+    async function handleLogout() {
+      const logoutButton = document.querySelector('.logout-menu-item');
+      logoutButton.disabled = true;
+      try { await AppState.logout(); }
+      catch (error) { logoutButton.disabled = false; alert(`로그아웃하지 못했습니다: ${error.message}`); }
     }
 
     initializeDashboard();
