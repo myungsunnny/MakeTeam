@@ -32,6 +32,7 @@
   </header>
 
   <main class="dashboard-shell">
+    <p id="dashboardError" class="dashboard-error" role="alert" hidden></p>
     <section class="dashboard-hero" aria-labelledby="dashboardTitle">
       <div>
         <p class="dashboard-kicker">오늘의 수업 준비</p>
@@ -139,8 +140,14 @@
           gsap.from('.team-preview i', { scale: .72, opacity: 0, duration: .4, stagger: .04, delay: .48, ease: 'back.out(1.7)' });
         }
       } catch (error) {
-        alert(`데이터를 불러오지 못했습니다: ${error.message}`);
+        showDashboardError(`데이터를 불러오지 못했습니다: ${error.message}`);
       }
+    }
+
+    function showDashboardError(message) {
+      const errorEl = document.getElementById('dashboardError');
+      errorEl.textContent = message;
+      errorEl.hidden = false;
     }
 
     function renderActivities() {
@@ -215,7 +222,7 @@
       const logoutButton = document.querySelector('.logout-menu-item');
       logoutButton.disabled = true;
       try { await AppState.logout(); }
-      catch (error) { logoutButton.disabled = false; alert(`로그아웃하지 못했습니다: ${error.message}`); }
+      catch (error) { logoutButton.disabled = false; showDashboardError(`로그아웃하지 못했습니다: ${error.message}`); }
     }
 
     initializeDashboard();
