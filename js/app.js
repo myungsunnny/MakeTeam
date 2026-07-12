@@ -238,6 +238,32 @@ const AppState = {
     sessionStorage.setItem('classroom', JSON.stringify(this.classroom));
   },
 
+  async updateWorkspaceSettings({ classroomName, teacherName }) {
+    const normalizedClassroomName = classroomName.trim();
+    const normalizedTeacherName = teacherName.trim();
+    if (!normalizedClassroomName) throw new Error('반 이름을 입력해주세요.');
+    if (!normalizedTeacherName) throw new Error('표시 이름을 입력해주세요.');
+
+    const { data: classroom, error: classroomError } = await supabaseClient
+      .from('classrooms')
+      .update({ name: normalizedClassroomName })
+      .eq('id', this.classroom.id)
+      .select()
+      .single();
+    if (classroomError) throw classroomError;
+
+    const { data: authData, error: authError } = await supabaseClient.auth.updateUser({
+      data: { name: normalizedTeacherName },
+    });
+    if (authError) throw authError;
+
+    this.classroom = { ...this.classroom, ...classroom };
+    this.teacher = { ...this.teacher, name: normalizedTeacherName };
+    sessionStorage.setItem('classroom', JSON.stringify(this.classroom));
+    sessionStorage.setItem('teacher', JSON.stringify(this.teacher));
+    return { classroom: this.classroom, teacher: this.teacher, user: authData.user };
+  },
+
   async saveTeamSession(teams) {
     const { error } = await supabaseClient.from('team_sessions').insert({
       owner_id: this.teacher.id,
