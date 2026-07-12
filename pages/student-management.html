@@ -59,6 +59,8 @@
   <!-- 하단 탭바 -->
   <div id="bottom-nav-container"></div>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../js/supabase-config.js"></script>
   <script src="../js/app.js"></script>
   <script>
     loadComponent('#bottom-nav-container', '../components/bottom-nav.html');
@@ -85,9 +87,9 @@
         <div class="bg-surface-container-lowest rounded-xl p-sm px-md border border-outline-variant/50 shadow-[0_2px_8px_rgba(0,74,198,0.03)] flex justify-between items-center bento-hover">
           <div class="flex items-center gap-md">
             <span class="font-label-md text-label-md text-on-surface-variant w-6 text-center">${index + 1}</span>
-            <span class="font-body-lg text-body-lg text-on-surface font-medium">${student}</span>
+            <span class="font-body-lg text-body-lg text-on-surface font-medium">${escapeHtml(student.name)}</span>
           </div>
-          <button onclick="deleteStudent(${index})"
+          <button onclick="deleteStudent('${student.id}')"
             class="w-touch-target h-touch-target flex items-center justify-center text-outline hover:text-error rounded-full hover:bg-surface-container-low transition-colors active:scale-95">
             <span class="material-symbols-outlined text-[20px]">delete</span>
           </button>
@@ -96,37 +98,29 @@
     }
 
     // 학생 추가
-    function addStudent() {
+    async function addStudent() {
       const input = document.getElementById('studentNameInput');
       const name = input.value.trim();
       
       if (!name) return;
       
-      const students = [...(AppState.classroom.students || [])];
-      students.push(name);
-      
-      AppState.classroom.students = students;
-      AppState.save('classroom', AppState.classroom);
-      
-      input.value = '';
-      renderStudents();
+      try {
+        await AppState.addStudent(name);
+        input.value = '';
+        renderStudents();
+      } catch (error) { alert(`학생을 저장하지 못했습니다: ${error.message}`); }
     }
 
     // 학생 삭제
-    function deleteStudent(index) {
+    async function deleteStudent(id) {
       if (!confirm('이 학생을 삭제하시겠습니까?')) return;
       
-      const students = [...(AppState.classroom.students || [])];
-      students.splice(index, 1);
-      
-      AppState.classroom.students = students;
-      AppState.save('classroom', AppState.classroom);
-      
-      renderStudents();
+      try { await AppState.removeStudent(id); renderStudents(); }
+      catch (error) { alert(`학생을 삭제하지 못했습니다: ${error.message}`); }
     }
 
     // 초기 실행
-    renderStudents();
+    AppState.hydrateWorkspace().then(renderStudents).catch(error => alert(`데이터를 불러오지 못했습니다: ${error.message}`));
   </script>
 </body>
 </html>

@@ -107,7 +107,7 @@
 
       <!-- 팀 배정하기 버튼 -->
       <div class="flex justify-center">
-        <button onclick="assignTeams()"
+        <button id="assignTeamsButton" onclick="assignTeams()" disabled
           class="h-[56px] px-xl bg-primary text-on-primary font-button-text text-button-text rounded-full shadow-[0_4px_12px_rgba(0,74,198,0.2)] hover:bg-on-primary-fixed-variant active:scale-95 transition-all duration-200 flex items-center justify-center gap-sm w-full md:w-auto border-b-2 border-on-primary-fixed-variant">
           <span class="material-symbols-outlined fill">magic_button</span>
           팀 배정하기
@@ -117,6 +117,8 @@
     </div>
   </main>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../js/supabase-config.js"></script>
   <script src="../js/app.js"></script>
   <script>
     function stepTeamCount(delta) {
@@ -125,7 +127,9 @@
       input.value = newVal;
     }
 
-    function assignTeams() {
+    async function assignTeams() {
+      const button = document.getElementById('assignTeamsButton');
+      button.disabled = true;
       const teamCount = parseInt(document.getElementById('teamCount').value);
       const genderBalance = document.querySelector('input[name="genderBalance"]:checked').value;
 
@@ -133,10 +137,16 @@
       AppState.save('teamConfig', { teamCount, genderBalance });
 
       // 실제 학생 데이터 사용
-      const students = AppState.classroom.students || [];
+      const students = (AppState.classroom.students || []).map(student => student.name);
       if (students.length === 0) {
         alert('등록된 학생이 없습니다. 대시보드에서 학생을 먼저 추가해주세요.');
         navigate('dashboard');
+        return;
+      }
+
+      if (teamCount > students.length) {
+        alert('팀 수는 학생 수보다 많을 수 없습니다.');
+        button.disabled = false;
         return;
       }
 
@@ -149,10 +159,18 @@
       }));
 
       shuffled.forEach((s, i) => teams[i % teamCount].members.push(s));
-      AppState.save('teams', teams);
-
-      navigate('teamResult');
+      try {
+        await AppState.saveTeamSession(teams);
+        AppState.save('teams', teams);
+        navigate('teamResult');
+      } catch (error) {
+        alert(`팀 배정을 저장하지 못했습니다: ${error.message}`);
+        button.disabled = false;
+      }
     }
+    AppState.hydrateWorkspace()
+      .then(() => { document.getElementById('assignTeamsButton').disabled = false; })
+      .catch(error => alert(`데이터를 불러오지 못했습니다: ${error.message}`));
   </script>
 </body>
 </html>

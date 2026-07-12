@@ -28,7 +28,7 @@
         class="flex items-center justify-center w-touch-target h-touch-target rounded-full hover:bg-surface-container-low transition-colors active:scale-95 text-on-surface-variant">
         <span class="material-symbols-outlined">arrow_back</span>
       </button>
-      <h1 class="font-headline-md text-headline-md text-primary font-bold">4학년 호랑이반</h1>
+      <h1 id="classroomName" class="font-headline-md text-headline-md text-primary font-bold">나의 반</h1>
       <button class="flex items-center justify-center w-touch-target h-touch-target rounded-full hover:bg-surface-container-low transition-colors">
         <span class="material-symbols-outlined text-on-surface-variant">person</span>
       </button>
@@ -66,6 +66,8 @@
     </div>
   </main>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../js/supabase-config.js"></script>
   <script src="../js/app.js"></script>
   <script>
     const teamColors = ['bg-primary', 'bg-secondary-container', 'bg-tertiary', 'bg-primary-container'];
@@ -83,7 +85,7 @@
       container.innerHTML = teams.map((team, i) => `
         <div class="min-w-[260px] snap-start rounded-xl overflow-hidden shadow-[0_4px_16px_rgba(0,74,198,0.15)] flex-shrink-0">
           <div class="${teamColors[i % teamColors.length]} px-md py-sm flex justify-between items-center">
-            <span class="font-headline-md text-headline-md ${textColors[i % textColors.length]} font-bold">${team.name}</span>
+            <span class="font-headline-md text-headline-md ${textColors[i % textColors.length]} font-bold">${escapeHtml(team.name)}</span>
             <span class="bg-white/20 text-white text-sm font-bold px-3 py-1 rounded-full">${team.members.length}명</span>
           </div>
           <div class="bg-surface-container-lowest p-md flex flex-col gap-sm">
@@ -92,7 +94,7 @@
                 <div class="w-9 h-9 rounded-full bg-surface-container flex items-center justify-center">
                   <span class="material-symbols-outlined text-[20px] text-on-surface-variant">person</span>
                 </div>
-                <span class="font-body-md text-body-md text-on-surface">${m}</span>
+                <span class="font-body-md text-body-md text-on-surface">${escapeHtml(m)}</span>
               </div>
             `).join('')}
           </div>
@@ -111,12 +113,11 @@
       navigate('tournament');
     }
 
-    // 초기 실행 시 데이터가 없으면 뒤로가기
-    if (!AppState.teams) {
-      navigate('teamSetup');
-    } else {
-      renderTeams();
-    }
+    AppState.hydrateWorkspace().then(() => {
+      document.getElementById('classroomName').textContent = AppState.classroom.name;
+      if (!AppState.teams) navigate('teamSetup');
+      else renderTeams();
+    }).catch(error => alert(`데이터를 불러오지 못했습니다: ${error.message}`));
   </script>
 </body>
 </html>

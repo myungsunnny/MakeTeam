@@ -1,6 +1,15 @@
-# 키네틱 러닝 (Kinetic Learning)
+# MakeTeam (키네틱 러닝)
 
-초등학교 교사를 위한 체육 수업 팀 배정 & 경기 관리 웹앱입니다.
+초등학교 교사를 위한 팀 배정 & 경기 관리 웹앱입니다. 교사가 이메일로 로그인한 뒤 반별 학생 명단을 관리하고, 몇 번의 클릭으로 균등한 팀을 만들 수 있습니다.
+
+## 추가된 교사용 기능
+
+- Supabase 이메일 회원가입·로그인
+- 교사별 반, 학생 명단, 팀 배정 기록 저장
+- 교사 본인 데이터만 보도록 제한하는 RLS 정책
+- Cloudflare Pages 배포 설정 (`wrangler.toml`)
+
+배포 절차와 Supabase Dashboard에서 데이터를 관리하는 방법은 [DEPLOYMENT.md](DEPLOYMENT.md)를 참고하세요.
 
 ## 프로젝트 구조
 
@@ -73,10 +82,10 @@ npx serve .
 | `css/global.css` | 중복 CSS 클래스 (glass-panel, format-card 등) 통합 |
 | `components/bottom-nav.html` | 하단 탭바 — 각 페이지에서 `loadComponent()`로 불러옴 |
 
-## TODO (앞으로 연결할 것들)
+## TODO
 
-- [ ] 실제 로그인 API 연결 (`index.html` → `handleLogin()`)
-- [ ] 학생 데이터 DB 연결 (`team-setup.html` → `assignTeams()`)
+- [x] Supabase 로그인 API 연결
+- [x] 학생 및 팀 배정 데이터 DB 연결
 - [ ] 경기 결과 입력 기능 (`tournament.html`)
 - [ ] 점수 집계 및 순위 자동화
 - [ ] 반응형 태블릿 레이아웃 최적화

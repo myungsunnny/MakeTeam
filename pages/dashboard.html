@@ -20,7 +20,7 @@
       <button class="flex items-center justify-center w-touch-target h-touch-target rounded-full hover:bg-surface-container-low transition-colors active:scale-95 text-on-surface-variant">
         <span class="material-symbols-outlined">menu</span>
       </button>
-      <h1 class="font-headline-md text-headline-md text-primary font-bold">4학년 호랑이반</h1>
+      <h1 data-classroom-name class="font-headline-md text-headline-md text-primary font-bold">나의 반</h1>
       <button class="flex items-center justify-center w-touch-target h-touch-target rounded-full hover:bg-surface-container-low transition-colors">
         <img src="https://lh3.googleusercontent.com/aida-public/AB6AXuDu4RrmCe73gG72ZaIR-_49CumxLA5nHrVpb6fxeOzcU6fn_fgBBQXwD9ySQmxju3do8zUVABeQVq1hbjtM70nsFvWvh22acTnDqaunbAmQN6lOHQCLaDY3eelUH0iLvhcOvZb5RG2OtN-prAJiJeGVHnXuR1MZHIRJLKEUnmlhx8O2PzALkSEIuinpAERjQ6gg8prQ-rVixGo5ZoUscL6YCz5JSakqYrDGPbgsCwahmqn7qObG_PngdueCkJciukM-BjkwOWAMp30"
           alt="프로필" class="w-10 h-10 rounded-full object-cover border-2 border-surface-container-high"/>
@@ -33,7 +33,7 @@
 
     <!-- 페이지 제목 -->
     <div class="mb-lg">
-      <h2 class="font-headline-lg-mobile text-headline-lg-mobile text-on-surface font-bold">4학년 호랑이반</h2>
+      <h2 data-classroom-name class="font-headline-lg-mobile text-headline-lg-mobile text-on-surface font-bold">나의 반</h2>
       <p class="font-body-md text-body-md text-on-surface-variant mt-xs">대시보드 요약</p>
     </div>
 
@@ -77,6 +77,8 @@
   <!-- 하단 탭바 -->
   <div id="bottom-nav-container"></div>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../js/supabase-config.js"></script>
   <script src="../js/app.js"></script>
   <script>
     loadComponent('#bottom-nav-container', '../components/bottom-nav.html');
@@ -87,13 +89,14 @@
     const teamIcon = document.getElementById('teamIcon');
     const activityListEl = document.getElementById('activityList');
 
-    if (AppState.classroom && AppState.classroom.students) {
-      totalStudentsEl.textContent = AppState.classroom.students.length;
-    }
-
-    if (AppState.teams && AppState.teams.length > 0) {
-      teamBtnText.textContent = '배정된 팀 확인하기';
-      teamIcon.textContent = 'visibility';
+    async function initializeDashboard() {
+      try {
+        await AppState.hydrateWorkspace();
+        document.querySelectorAll('[data-classroom-name]').forEach(el => { el.textContent = AppState.classroom.name; });
+        totalStudentsEl.textContent = AppState.classroom.students.length;
+        if (AppState.teams && AppState.teams.length > 0) { teamBtnText.textContent = '배정된 팀 확인하기'; teamIcon.textContent = 'visibility'; }
+        renderActivities();
+      } catch (error) { alert(`데이터를 불러오지 못했습니다: ${error.message}`); }
     }
 
     // 활동 내역 렌더링
@@ -142,7 +145,7 @@
       }
     }
 
-    renderActivities();
+    initializeDashboard();
   </script>
 </body>
 </html>

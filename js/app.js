@@ -21,8 +21,22 @@ function navigate(page) {
   }
 }
 
+const supabaseClient = window.supabase && window.SUPABASE_CONFIG?.publishableKey
+  ? window.supabase.createClient(window.SUPABASE_CONFIG.url, window.SUPABASE_CONFIG.publishableKey)
+  : null;
+
+function escapeHtml(value) {
+  return String(value)
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#039;');
+}
+
 // --- 앱 상태 관리 ---
 const AppState = {
+  workspacePromise: null,
   // 현재 로그인한 교사 정보
   teacher: JSON.parse(sessionStorage.getItem('teacher') || 'null'),
 
@@ -38,10 +52,7 @@ const AppState = {
       }
       return data;
     }
-    return {
-      name: '4학년 호랑이반',
-      students: Array.from({ length: 28 }, (_, i) => `학생 ${i + 1}`),
-    };
+    return { name: '나의 반', students: [] };
   })(),
 
   // 팀 배정 설정
@@ -156,9 +167,85 @@ const AppState = {
   },
 
   // 로그아웃
-  logout() {
+  async logout() {
+    if (supabaseClient) await supabaseClient.auth.signOut();
     sessionStorage.clear();
     navigate('login');
+  },
+
+  async requireTeacher() {
+    if (!supabaseClient) throw new Error('Supabase 설정이 아직 완료되지 않았습니다.');
+    const { data: { user } } = await supabaseClient.auth.getUser();
+    if (!user) {
+      window.location.replace('/index.html');
+      return null;
+    }
+    this.teacher = {
+      id: user.id,
+      email: user.email,
+      name: user.is_anonymous ? '체험 선생님' : (user.user_metadata?.name || user.email?.split('@')[0] || '선생님'),
+      isAnonymous: Boolean(user.is_anonymous),
+    };
+    sessionStorage.setItem('teacher', JSON.stringify(this.teacher));
+    return user;
+  },
+
+  async hydrateWorkspace() {
+    if (this.workspacePromise) return this.workspacePromise;
+    this.workspacePromise = (async () => {
+      const user = await this.requireTeacher();
+      if (!user) return null;
+      const { data: classrooms, error } = await supabaseClient
+        .from('classrooms').select('*').order('created_at').limit(1);
+      if (error) throw error;
+      let classroom = classrooms[0];
+      if (!classroom) {
+        const { data, error: createError } = await supabaseClient
+          .from('classrooms').insert({ owner_id: user.id, name: '나의 첫 번째 반' }).select().single();
+        if (createError) throw createError;
+        classroom = data;
+      }
+      const { data: students, error: studentError } = await supabaseClient
+        .from('students').select('id, name, created_at').eq('classroom_id', classroom.id).order('created_at');
+      if (studentError) throw studentError;
+      this.classroom = { ...classroom, students: students || [] };
+      sessionStorage.setItem('classroom', JSON.stringify(this.classroom));
+      return this.classroom;
+    })();
+    try {
+      return await this.workspacePromise;
+    } catch (error) {
+      this.workspacePromise = null;
+      throw error;
+    }
+  },
+
+  async addStudent(name) {
+    const normalizedName = name.trim();
+    if (!normalizedName) throw new Error('학생 이름을 입력해주세요.');
+    const { data, error } = await supabaseClient
+      .from('students').insert({ classroom_id: this.classroom.id, name: normalizedName }).select().single();
+    if (error) throw error;
+    this.classroom.students = [...this.classroom.students, data];
+    sessionStorage.setItem('classroom', JSON.stringify(this.classroom));
+    return data;
+  },
+
+  async removeStudent(studentId) {
+    const { error } = await supabaseClient.from('students').delete().eq('id', studentId);
+    if (error) throw error;
+    this.classroom.students = this.classroom.students.filter(student => student.id !== studentId);
+    sessionStorage.setItem('classroom', JSON.stringify(this.classroom));
+  },
+
+  async saveTeamSession(teams) {
+    const { error } = await supabaseClient.from('team_sessions').insert({
+      owner_id: this.teacher.id,
+      classroom_id: this.classroom.id,
+      teams,
+      team_count: teams.length,
+    });
+    if (error) throw error;
   },
 };
 
